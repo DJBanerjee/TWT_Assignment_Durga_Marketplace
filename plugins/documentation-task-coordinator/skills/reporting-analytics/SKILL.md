@@ -129,6 +129,50 @@ identify the limitation.
 Do not claim that an assessment was performed
 when its output is unavailable.
 
+## 3A. Pilot Reporting Scope and Observation Types
+
+This section applies to the pilot and overrides any
+conflicting general rule in this skill.
+
+Sources: the four pilot registers only (reference, section 3.2):
+Employee Competency, Team Availability, Documentation Request,
+and Documentation Task. No other register, snapshot, history,
+escalation, or report register is used. Where a section of this
+skill needs one of those, report it as NOT AVAILABLE IN PILOT.
+
+Every reported value must carry one observation type:
+
+| Type | Meaning in the pilot |
+|---|---|
+| CURRENT_STATE | Value currently held in a register row |
+| RECORDED_TIMESTAMP | A dateTime value held in a register (ReceivedDate, ActualCompletionDate) |
+| HISTORICAL_EVENT | Not available in the pilot. Do not report. |
+| DERIVED_METRIC | Calculated by this skill from CURRENT_STATE values, with the formula shown |
+| RECOMMENDATION | A proposed action for Team Lead review |
+| UNAVAILABLE | Information the pilot cannot supply, with the reason |
+
+Rules:
+
+- Do not reconstruct history. Counts such as "tasks created
+  this week", "tasks completed this period", or "backlog at
+  period start" require history and are NOT AVAILABLE IN PILOT.
+  A count of rows with ReceivedDate in a period is a
+  CURRENT_STATE count and must be labelled as such.
+- Do not require the history, snapshot, escalation, or
+  daily-report registers.
+- Report generation is on demand. Do not persist a report,
+  snapshot, or metric to any list.
+- Do not draft, send, or schedule email. Do not produce email
+  text.
+- Capacity and workload values follow capacity-calculation
+  section 2A and workload-analysis section 3A (period-specific,
+  unknown is not zero, unassigned separate).
+- Assessment timestamp and timezone must be stated by the
+  calling command (schedule-monitoring section 3A). The site
+  timezone is unverified.
+- Use the lifecycle and schedule vocabulary in the reference,
+  section 4, unchanged.
+
 ## 4. Retrieve Authorised Reporting Information
 
 Use authorised organisational data sources.

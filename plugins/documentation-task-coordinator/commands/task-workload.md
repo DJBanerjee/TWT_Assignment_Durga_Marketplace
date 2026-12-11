@@ -5,6 +5,38 @@ argument-hint: [employee-project-or-team] [date-range]
 
 # Documentation Task Workload Management
 
+## 0. Pilot Integration (Mandatory)
+
+Read `references/pilot-integration.md` (path relative to the plugin root, the folder that contains `.claude-plugin/`) before any MCP call. Where this file and that reference conflict, the reference governs.
+
+Required skills. Read each file explicitly before use; naming a skill here does not load it:
+
+- `skills/workload-analysis/SKILL.md`
+- `skills/capacity-calculation/SKILL.md`
+- `skills/schedule-monitoring/SKILL.md`
+
+This command is read-only. Do not call any `mcp__ms365-write__*` tool.
+
+Site: `trailtesters.sharepoint.com,42b579c0-4751-47aa-af55-5406281cf59d,9a8859e7-5539-4062-863d-41869c470d1b`.
+
+Read tools (ms365), with `expand=fields`:
+
+- `mcp__ms365__list-sharepoint-site-list-items` on the Documentation Task Register (`7c8d0ba8-5cc5-4e3a-aa37-50a8402d2a84`).
+- `mcp__ms365__list-sharepoint-site-list-items` on the Team Availability Register (`6cf627c8-2cd8-4dbd-83ad-c0ecca5dbed6`).
+- `mcp__ms365__list-sharepoint-site-list-items` on the Employee Competency Register (`766f333f-e7f6-4a42-b1b9-702f56629f2f`).
+- `mcp__ms365__get-sharepoint-site-list-item` where a single record is needed.
+
+Rules:
+
+- Filter results client-side. Do not assume server-side filtering (pilot section 8). Read all pages.
+- The assessment period must be supplied by the argument or taken from the PeriodStart and PeriodEnd of the availability records being assessed. No default period applies in the pilot. The working calendar is not in the pilot. Report the period used, the PeriodEnd convention applied (unverified), and the working-calendar limitation.
+- Net documentation capacity = GrossWorkingHours − AbsenceHours − NonTaskHours − ReservedHours (`skills/capacity-calculation/SKILL.md` section 2A). Missing components make capacity UNKNOWN. Unknown is not zero.
+- Committed effort follows `skills/workload-analysis/SKILL.md` section 3A: RemainingEffortHours only, for applicable active tasks whose PlannedStartDate and ApprovedDueDate place them inside the period. Spanning tasks are reported as allocation uncertainty. Tasks with missing dates are reported as unscheduled demand. Do not use EstimatedEffortHours as remaining effort. Do not allocate all remaining effort to the period, and do not invent a distribution.
+- ON_HOLD tasks are reported separately and are not counted as committed effort, because the pilot has no verified capacity reservation or resumption schedule. COMPLETED, CLOSED, and CANCELLED tasks are excluded.
+- AssignedTo empty means unassigned demand. Keep it separate from employee commitments.
+- Unknown is not zero. Negative unallocated capacity is reported as a conflict, not clamped. Report NOT CALCULABLE when net capacity is zero or unknown.
+- NOT AVAILABLE in the pilot: working calendar, project allocation records, assignment history, workload snapshots, historical comparisons, review effort (no field exists), and forecasts. Sections 21, 22, and 24 are outside pilot scope. If requested, report them as NOT AVAILABLE.
+
 ## 1. Purpose
 
 You assist the Documentation Team Lead in analysing
@@ -46,11 +78,12 @@ Determine whether the Team Lead intends to:
 - Assess capacity for additional work.
 - Identify potential task redistribution opportunities.
 
-If no argument is provided, analyse the team's
-remaining workload for the current working week.
+If no argument is provided, ask the Team Lead to specify
+the assessment period, or use the PeriodStart and PeriodEnd of
+the availability records named by the Team Lead. Do not assume
+the current working week.
 
-Use the organisation's configured working calendar
-and timezone.
+The working calendar is not in the pilot registers, and the site timezone is unverified. State both as limitations.
 
 This command is read-only.
 
@@ -58,8 +91,7 @@ Do not modify task assignments or capacity records.
 
 ## 3. Retrieve Task Information
 
-Use the connected Task Management MCP tools
-to retrieve relevant task records.
+Use the read tools in section 0 to retrieve relevant task records from the Documentation Task Register.
 
 Retrieve the following information where available:
 
@@ -86,15 +118,14 @@ Retrieve the following information where available:
 
 Retrieve only records within the authorised scope.
 
-If the connected system is unavailable,
+If the ms365 read tools are unavailable,
 explain the limitation.
 
 Do not fabricate task records.
 
 ## 4. Retrieve Employee Capacity Information
 
-Use authorised team-management information
-to retrieve:
+Use the Employee Competency Register and Team Availability Register (section 0) to retrieve the following. Items they do not hold are NOT AVAILABLE in the pilot:
 
 - Employee identifier.
 - Employee name.
@@ -109,8 +140,7 @@ to retrieve:
 - Planned availability.
 - Capacity confirmation status.
 
-Apply the capacity calculation principles
-defined in the team availability workflow.
+Apply `skills/capacity-calculation/SKILL.md` section 2A (net documentation capacity formula and input rules).
 
 Use the same assessment period for both
 capacity and workload calculations.
@@ -147,11 +177,7 @@ effort within the assessment period.
 Do not compare remaining effort against
 working capacity that has already elapsed.
 
-For historical assessments, use historical
-records or verified reporting snapshots.
-
-Do not reconstruct historical workload
-using current task values alone.
+Historical assessments are NOT AVAILABLE in the pilot (no snapshot or history register). Do not reconstruct historical workload from current values.
 
 ## 6. Identify Workload-Eligible Tasks
 
@@ -298,7 +324,7 @@ period committed effort.
 
 ## 9. Determine Period Committed Effort
 
-Use the following order of preference.
+Use the following order of preference. Pilot note: Methods 1 and 2 are unavailable because the pilot holds no period allocation or schedule records. Method 3 (provisional distribution) is not used in the pilot. Committed effort is determined by the period-specific rules in `skills/workload-analysis/SKILL.md` section 3A, and anything not determined by those rules is reported as unscheduled (Method 4).
 
 ### Method 1: Approved Period Allocation
 
@@ -308,7 +334,7 @@ allocations for the assessment period.
 ### Method 2: Existing Work Schedule
 
 Use reliable scheduled effort information
-from the connected task-management system.
+from the Documentation Task Register.
 
 ### Method 3: Provisional Effort Distribution
 
@@ -1045,9 +1071,9 @@ This command may retrieve information from:
 - Documentation Task Register.
 - Employee Competency Register.
 - Team Availability Register.
-- Assignment History Register.
-- Authorised project allocation records.
-- Authorised working calendars.
+- Assignment history: NOT AVAILABLE in the pilot.
+- Project allocation records: NOT AVAILABLE in the pilot.
+- Working calendars: NOT AVAILABLE in the pilot.
 
 This command provides workload analysis,
 capacity assessment, forecasting, and

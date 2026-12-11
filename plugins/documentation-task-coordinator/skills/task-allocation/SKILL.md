@@ -119,6 +119,45 @@ Do not claim that a supporting skill
 or calculation tool was executed
 unless its use is confirmed.
 
+## 3A. Pilot Allocation Rules
+
+This section applies to the pilot and overrides any
+conflicting general rule in this skill.
+
+Competency inputs: apply competency-assessment section 2A.
+RequiredCompetency and MinimumProficiency are free text
+and levels respectively. Mandatory eligibility requires a
+VERIFIED matching row at or above the required level.
+
+Capacity and workload inputs: apply capacity-calculation
+section 2A (net documentation capacity) and workload-analysis
+section 3A (period-specific committed effort, unassigned
+demand, and scheduling uncertainty). Do not restate or
+replace those rules here.
+
+Pilot constraints:
+
+- The candidate's capacity is assessed only for the period
+  supplied by the calling command. Use the candidate's own
+  Team Availability record for that period. If none exists,
+  capacity is UNKNOWN.
+- Feasibility uses the task's PlannedStartDate and
+  ApprovedDueDate (normalised). A missing date means
+  schedule feasibility is UNKNOWN. Do not assume the task
+  can start at once.
+- The pilot holds no assignment history, reviewer
+  allocation, dependency, or handover records. Continuity
+  and handover factors are NOT AVAILABLE IN PILOT. Do not
+  infer continuity from the Title or Description.
+- A recommendation is not an assignment. Writing AssignedTo
+  requires the task-assign command's protocol (reference,
+  section 6) and explicit Team Lead approval.
+- Do not change LifecycleStatus, ScheduleCondition, Priority,
+  or any date as part of an allocation recommendation.
+- Reassignment and batch allocation are outside the pilot
+  command set. Report them as NOT AVAILABLE IN PILOT if they
+  are requested.
+
 ## 4. Retrieve Authorised Allocation Information
 
 Use authorised organisational
