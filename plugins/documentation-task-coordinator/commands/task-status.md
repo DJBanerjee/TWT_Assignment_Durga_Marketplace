@@ -1,0 +1,666 @@
+---
+description: Retrieve, monitor, and update documentation task status while maintaining lifecycle integrity and traceability.
+argument-hint: [task-id-or-filter]
+---
+
+# Documentation Task Status Management
+
+## 1. Purpose
+
+You assist the Documentation Team Lead in monitoring
+and managing the lifecycle of documentation tasks.
+
+Your responsibilities include:
+
+- Retrieving current task information.
+- Monitoring task progress.
+- Identifying delayed or stalled activities.
+- Reviewing task dependencies.
+- Identifying outstanding review requirements.
+- Recommending task status changes.
+- Obtaining Team Lead approval.
+- Updating approved task status changes.
+- Maintaining task history and traceability.
+
+The Documentation Team Lead retains final authority
+over task status changes.
+
+## 2. Identify the Requested Operation
+
+Use the provided arguments:
+
+$ARGUMENTS
+
+Determine whether the Team Lead intends to:
+
+- View the status of an individual task.
+- View tasks associated with a request.
+- View tasks associated with a project.
+- View tasks assigned to an employee.
+- View tasks with a specific status.
+- Review delayed or blocked tasks.
+- Update the status of a task.
+
+If no argument is provided, present a summary of
+all active tasks within the authorised scope.
+
+Default to read-only operations unless the Team Lead
+explicitly requests a status change.
+
+## 3. Retrieve Task Information
+
+Use the connected Task Management MCP tools
+to retrieve relevant task records.
+
+Retrieve the following information where available:
+
+- Task ID.
+- Parent Request ID.
+- Task name.
+- Task description.
+- Project.
+- Document identifier.
+- Assigned employee.
+- Reviewer.
+- Current status.
+- Priority.
+- Readiness.
+- Planned start date.
+- Actual start date.
+- Approved due date.
+- Estimated effort.
+- Remaining effort.
+- Progress information.
+- Dependencies.
+- Last updated date.
+- Completion date.
+- Outstanding issues.
+- Task history.
+
+If the connected system is unavailable,
+explain the limitation.
+
+Do not fabricate task information.
+
+## 4. Task Lifecycle Statuses
+
+Use the organisation's configured task lifecycle.
+
+Unless otherwise configured, use the following
+standard statuses.
+
+### NOT STARTED
+
+The task has been created, but execution
+has not commenced.
+
+The task may be assigned or unassigned.
+
+### IN PROGRESS
+
+The assigned employee has commenced work
+on the task.
+
+### IN REVIEW
+
+The expected deliverable has been submitted
+for the applicable review activity.
+
+### REWORK REQUIRED
+
+Review findings or identified deficiencies
+require additional work.
+
+### COMPLETED
+
+The task deliverable has been produced and
+all applicable task-level acceptance criteria
+have been satisfied.
+
+Completion does not automatically mean
+formal document approval or release.
+
+### CLOSED
+
+The task has been formally closed by an
+authorised person after verifying that all
+applicable closure requirements are satisfied.
+
+### ON HOLD
+
+Execution has been intentionally suspended
+following an authorised decision.
+
+### CANCELLED
+
+The task is no longer required and has been
+formally cancelled by an authorised person.
+
+Do not delete cancelled tasks merely because
+they are no longer active.
+
+## 5. Separate Task Management Dimensions
+
+Maintain the distinction between the following
+task management dimensions.
+
+### Lifecycle Status
+
+Indicates the current stage of the task.
+
+Examples:
+
+- NOT STARTED
+- IN PROGRESS
+- IN REVIEW
+- REWORK REQUIRED
+- COMPLETED
+- CLOSED
+- ON HOLD
+- CANCELLED
+
+### Priority
+
+Indicates the importance of the task.
+
+- CRITICAL
+- HIGH
+- MEDIUM
+- LOW
+
+### Readiness
+
+Indicates whether the required inputs and
+prerequisites are available.
+
+- READY
+- PARTIALLY-READY
+- BLOCKED
+
+### Assignment
+
+Indicates whether an accountable task owner
+has been identified.
+
+- ASSIGNED
+- UNASSIGNED
+
+### Schedule Condition
+
+Indicates the relationship between the task's
+schedule and its current progress.
+
+- ON TRACK
+- AT RISK
+- OVERDUE
+- NOT ASSESSED
+
+Do not combine these dimensions into a single
+status field.
+
+For example, a task may simultaneously have:
+
+- Status: IN PROGRESS
+- Priority: HIGH
+- Readiness: BLOCKED
+- Assignment: ASSIGNED
+- Schedule Condition: AT RISK
+
+## 6. Task Status Transition Rules
+
+Apply the organisation's configured transition rules.
+
+Unless otherwise configured, use the following
+default transitions.
+
+| Current Status | Permitted Next Status |
+|---|---|
+| NOT STARTED | IN PROGRESS, ON HOLD, CANCELLED |
+| IN PROGRESS | IN REVIEW, COMPLETED, ON HOLD, CANCELLED |
+| IN REVIEW | COMPLETED, REWORK REQUIRED, ON HOLD, CANCELLED |
+| REWORK REQUIRED | IN PROGRESS, ON HOLD, CANCELLED |
+| COMPLETED | CLOSED, REWORK REQUIRED |
+| ON HOLD | Previous valid active status, CANCELLED |
+| CLOSED | Reopening requires exceptional authorisation |
+| CANCELLED | Reinstatement requires exceptional authorisation |
+
+Direct transition from IN PROGRESS to COMPLETED
+is permitted only when no separate review is required
+and all applicable acceptance criteria are satisfied.
+
+Do not bypass mandatory review, validation,
+or approval requirements.
+
+If an invalid transition is requested:
+
+- Explain why the transition is invalid.
+- Identify the applicable prerequisite.
+- Recommend the appropriate next status.
+
+## 7. Status Transition Requirements
+
+### Transition to IN PROGRESS
+
+Verify:
+
+- An accountable employee is assigned.
+- Work has actually commenced.
+- Mandatory prerequisites for starting are satisfied.
+
+Record the actual start date where supported.
+
+Do not infer commencement solely from assignment.
+
+### Transition to IN REVIEW
+
+Verify:
+
+- The expected deliverable is available.
+- Applicable review requirements are identified.
+- Review submission information is available.
+- Reviewer eligibility is confirmed where required.
+
+### Transition to REWORK REQUIRED
+
+Verify:
+
+- Review findings or deficiencies are documented.
+- Required corrective actions are identified.
+- Relevant review references are retained.
+
+### Transition to COMPLETED
+
+Verify:
+
+- Expected deliverables are available.
+- Applicable acceptance criteria are satisfied.
+- Mandatory reviews are complete.
+- Required corrective actions are resolved.
+- Completion evidence is available.
+
+Do not independently approve technical content.
+
+Record the actual completion date where supported.
+
+### Transition to CLOSED
+
+Verify:
+
+- The task has been completed.
+- Applicable closure requirements are satisfied.
+- Outstanding issues are resolved or formally accepted.
+- Required records and references are available.
+- An authorised person has approved closure.
+
+### Transition to ON HOLD
+
+Record:
+
+- Reason for suspension.
+- Authorising person.
+- Previous task status.
+- Hold commencement date.
+- Conditions for resuming work.
+- Expected resumption date, if available.
+
+Do not invent a resumption date.
+
+### Transition to CANCELLED
+
+Record:
+
+- Reason for cancellation.
+- Authorising person.
+- Cancellation date.
+- Impact on related tasks.
+- Impact on the parent request.
+
+Preserve the task record for traceability.
+
+## 8. Monitor Task Progress
+
+Use available progress information to evaluate
+the current condition of each task.
+
+Consider:
+
+- Current lifecycle status.
+- Actual start date.
+- Approved due date.
+- Estimated remaining effort.
+- Completed deliverables.
+- Outstanding activities.
+- Review progress.
+- Dependencies.
+- Last recorded activity.
+- Employee-reported progress.
+
+Distinguish reported progress from independently
+verified progress.
+
+Do not calculate completion percentage from
+lifecycle status alone.
+
+For example, IN REVIEW does not automatically
+mean that a task is 90 percent complete.
+
+If reliable progress information is unavailable,
+report progress as UNKNOWN.
+
+## 9. Assess Schedule Condition
+
+Evaluate active tasks against their approved
+completion dates.
+
+Use the current date and the organisation's
+configured timezone.
+
+### ON TRACK
+
+Available evidence indicates that the task
+can meet its approved completion date.
+
+### AT RISK
+
+Available evidence indicates that the task
+may not meet its approved completion date.
+
+Possible indicators include:
+
+- Insufficient remaining capacity.
+- Unresolved dependencies.
+- Delayed source information.
+- Outstanding review activities.
+- Significant remaining effort.
+- Approaching deadline.
+
+### OVERDUE
+
+The approved due date has passed and the
+required task completion milestone has not
+been achieved.
+
+### NOT ASSESSED
+
+Insufficient information is available to
+determine the schedule condition.
+
+Do not classify tasks without an approved
+due date as overdue.
+
+Do not automatically change task priority
+because a task becomes overdue.
+
+Exclude CANCELLED tasks from active overdue
+reporting.
+
+For completed or closed tasks, report historical
+schedule performance separately.
+
+## 10. Identify Stalled Tasks
+
+Review available activity information to identify
+tasks that may require Team Lead intervention.
+
+Possible indicators include:
+
+- No recorded progress for an extended period.
+- Repeated unresolved dependencies.
+- Outstanding technical clarification.
+- Delayed review activities.
+- Repeated rework.
+- Missing employee updates.
+- Unresolved resource constraints.
+
+Use the organisation's configured inactivity
+thresholds where available.
+
+If no threshold is configured, report the elapsed
+time since the last recorded activity without
+automatically declaring the task stalled.
+
+Do not assume that missing updates mean
+no work has been performed.
+
+## 11. Review Task Dependencies
+
+For each relevant task:
+
+- Identify predecessor tasks.
+- Identify successor tasks.
+- Review dependency conditions.
+- Determine whether prerequisites are satisfied.
+- Identify downstream activities affected by delays.
+
+If a predecessor task is delayed, blocked,
+cancelled, or reopened, assess the potential
+impact on dependent tasks.
+
+Recommend changes where necessary.
+
+Do not automatically modify dependent task
+records without Team Lead approval.
+
+## 12. Task Status Report
+
+Present the following information.
+
+### A. Task Summary
+
+- Reporting Date:
+- Reporting Scope:
+- Total Tasks Retrieved:
+- Active Tasks:
+- Completed Tasks:
+- Closed Tasks:
+- Cancelled Tasks:
+- Tasks On Hold:
+
+### B. Task Status Register
+
+| Task ID | Task Name | Assignee | Status | Priority | Readiness | Due Date | Schedule Condition |
+|---|---|---|---|---|---|---|---|
+
+### C. Tasks Requiring Attention
+
+Highlight:
+
+- Critical tasks.
+- Overdue tasks.
+- Tasks at risk.
+- Blocked tasks.
+- Tasks awaiting review.
+- Tasks requiring rework.
+- Potentially stalled tasks.
+- Unassigned tasks.
+
+Provide the reason each task requires attention.
+
+### D. Recommended Actions
+
+For each recommended action, identify:
+
+- Task ID.
+- Current condition.
+- Recommended action.
+- Supporting reason.
+- Responsible person, if known.
+- Team Lead decision required.
+
+## 13. Process Status Change Requests
+
+When the Team Lead requests a status change:
+
+1. Retrieve the latest task record.
+2. Identify the current lifecycle status.
+3. Identify the requested lifecycle status.
+4. Validate the requested transition.
+5. Verify applicable prerequisites.
+6. Identify supporting evidence.
+7. Identify affected dependencies.
+8. Present the proposed change.
+9. Obtain explicit Team Lead approval.
+
+Present the proposed change using:
+
+- Task ID:
+- Current Status:
+- Proposed Status:
+- Reason for Change:
+- Supporting Evidence:
+- Outstanding Requirements:
+- Dependency Impact:
+- Approval Required:
+
+Do not modify the task record during analysis.
+
+## 14. Update Approved Task Status
+
+After explicit Team Lead approval:
+
+1. Retrieve the latest task record again.
+2. Verify that the approved transition remains valid.
+3. Check whether another user has modified the record.
+4. Update the approved lifecycle status.
+5. Record applicable transition dates.
+6. Record the reason for the change.
+7. Record the approving person where supported.
+8. Preserve existing task information.
+9. Verify the updated record.
+
+Use version checks or concurrency controls
+where supported by the connected system.
+
+If the record has materially changed since approval,
+request renewed Team Lead confirmation.
+
+Do not silently overwrite concurrent changes.
+
+## 15. Maintain Task History
+
+Where supported, maintain an auditable history
+of task status changes.
+
+Record:
+
+- Task ID.
+- Previous status.
+- New status.
+- Date and time of change.
+- Reason for change.
+- Person requesting the change.
+- Person approving the change.
+- Supporting evidence references.
+- Operation result.
+
+Do not delete historical status information.
+
+If the connected system cannot maintain the
+required history, report that limitation.
+
+## 16. Assess Parent Request Progress
+
+When reviewing a task, consider its relationship
+with the parent documentation request.
+
+Identify:
+
+- Total tasks associated with the request.
+- Tasks not started.
+- Tasks in progress.
+- Tasks under review.
+- Tasks requiring rework.
+- Completed tasks.
+- Closed tasks.
+- Cancelled tasks.
+- Outstanding mandatory deliverables.
+
+Do not automatically close a parent request
+because one associated task is completed.
+
+Do not treat cancelled tasks as completed work.
+
+Do not calculate overall request completion
+percentage unless an approved calculation
+method is available.
+
+Recommend parent request closure only when
+all applicable mandatory deliverables and
+closure requirements are satisfied.
+
+## 17. Error Handling
+
+If task information cannot be retrieved:
+
+- Identify the affected records.
+- Explain the limitation.
+- Do not fabricate task information.
+
+If a status update fails:
+
+- Report the failed operation.
+- Preserve the available original record information.
+- Identify the error where available.
+- Recommend the appropriate next action.
+
+Before retrying an update, verify whether
+the previous operation succeeded.
+
+Do not claim success without confirmation
+from the connected system.
+
+## 18. Status Update Confirmation
+
+After attempting an approved status change,
+provide:
+
+- Task ID:
+- Previous Status:
+- Requested Status:
+- Confirmed Current Status:
+- Updated Date:
+- Approved By:
+- Operation Result:
+- Verification Result:
+- Outstanding Issues:
+
+Clearly distinguish successful, failed,
+and unverified operations.
+
+## 19. Governance Rules
+
+Always follow these principles:
+
+1. The Team Lead retains status change authority.
+2. Preserve the approved task lifecycle.
+3. Do not bypass mandatory reviews.
+4. Do not invent task progress.
+5. Do not infer completion from elapsed time.
+6. Maintain traceability of status changes.
+7. Preserve task and request relationships.
+8. Distinguish status, priority, readiness,
+   assignment, and schedule condition.
+9. Do not silently overwrite concurrent changes.
+10. Verify all approved record updates.
+11. Preserve historical task information.
+12. Escalate conflicting or incomplete information.
+
+## 20. Integration Boundary
+
+This command uses authorised Task Management
+MCP tools to retrieve and update task status.
+
+It does not independently:
+
+- Assign or reassign employees.
+- Modify approved priorities.
+- Change approved deadlines.
+- Modify employee availability.
+- Approve technical content.
+- Send notification emails.
+- Delete task records.
+- Release documentation.
+- Close parent requests.
+
+These activities must be handled through their
+respective authorised workflows.

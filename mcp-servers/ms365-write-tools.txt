@@ -1,0 +1,6 @@
+^get-sharepoint-site-by-path$
+^list-sharepoint-site-lists$
+^list-sharepoint-list-columns$
+^list-sharepoint-site-list-items$
+^create-sharepoint-.*(list|column|item)$
+^update-sharepoint-.*item$
