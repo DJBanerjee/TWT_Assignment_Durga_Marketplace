@@ -59,57 +59,6 @@ the required completion deadline.
 Capacity assessment must not be treated
 as a complete allocation decision.
 
-## 2A. Pilot Capacity Mapping (Team Availability Register)
-
-This section applies to the pilot and overrides any
-conflicting general rule in this skill.
-
-Source: Team Availability Register only (listId
-`6cf627c8-2cd8-4dbd-83ad-c0ecca5dbed6`). Inputs per record:
-GrossWorkingHours, AbsenceHours, NonTaskHours, ReservedHours,
-PeriodStart, PeriodEnd, EmployeeID.
-
-Pilot terminology mapping (the reference's "Net" is the
-skill's Documentation Task Capacity):
-
-```
-Pilot net documentation capacity =
-    GrossWorkingHours
-    - AbsenceHours
-    - NonTaskHours
-    - ReservedHours
-```
-
-Equivalent to this skill's section 15:
-Net Working Capacity (Gross − Absence) − Non-Task − Reserved
-= Documentation Task Capacity. The pilot stores only the four
-inputs. Do not deduct any component twice. Do not report an
-intermediate "Net Working Capacity" as a separate stored value
-unless it is labelled as derived.
-
-Rules:
-
-- Each of the four inputs must be present. A missing value is
-  UNKNOWN; capacity is then UNKNOWN or incomplete. Never
-  substitute zero.
-- A verified zero (for example, AbsenceHours = 0) is a valid
-  value and must be preserved.
-- A negative pilot net value is a conflict. Report it; do not
-  clamp it to zero.
-- Pilot period: the assessment period is the record's
-  PeriodStart to PeriodEnd, read as calendar dates (see
-  section 4 of this skill and the reference, section 5).
-- PeriodEnd inclusive or exclusive: the pilot convention is
-  unverified. The calling command must state the convention it
-  applies and report it as an assumption.
-- Pilot does not apply the default period in section 4 of this
-  skill. If the command supplies no period, report the
-  assessment as NOT ASSESSED for period.
-- Do not compare a weekly availability record with a monthly
-  commitment. Use records with equivalent periods only.
-- Do not assume standard working hours, working days, or
-  holidays. Use only the GrossWorkingHours value recorded.
-
 ## 3. Retrieve Authorised Capacity Information
 
 Use authorised organisational data sources.
@@ -164,10 +113,6 @@ the invoking command or agent.
 If no period is supplied, use the
 remaining portion of the current
 organisational working week.
-
-Pilot exception: no default period applies
-(section 2A). Do not infer a period from the
-current date.
 
 Clearly identify the applied default.
 

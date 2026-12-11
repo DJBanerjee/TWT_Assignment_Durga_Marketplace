@@ -5,37 +5,6 @@ argument-hint: "[date] [project-or-team]"
 
 # Daily Documentation Operations Report
 
-## 0. Pilot Integration (Mandatory)
-
-Read `references/pilot-integration.md` (path relative to the plugin root, the folder that contains `.claude-plugin/`) before any MCP call. Where this file and that reference conflict, the reference governs.
-
-Required skills. Read each file explicitly before use; naming a skill here does not load it:
-
-- `skills/reporting-analytics/SKILL.md`
-- `skills/schedule-monitoring/SKILL.md`
-- `skills/workload-analysis/SKILL.md`
-- `skills/capacity-calculation/SKILL.md`
-
-This command is read-only, persists nothing, and sends nothing. Return the report directly in the conversation. Do not call any `mcp__ms365-write__*` tool. Do not call mail tools; mail is not a daily-report source in the pilot.
-
-Site: `trailtesters.sharepoint.com,42b579c0-4751-47aa-af55-5406281cf59d,9a8859e7-5539-4062-863d-41869c470d1b`.
-
-Read tools (ms365, `mcp__ms365__list-sharepoint-site-list-items` with `expand=fields`, or `mcp__ms365__get-sharepoint-site-list-item`) on the four pilot registers only: Documentation Request Register (`5d994bf7-56d8-416d-9c70-ed985502b7e1`), Documentation Task Register (`7c8d0ba8-5cc5-4e3a-aa37-50a8402d2a84`), Employee Competency Register (`766f333f-e7f6-4a42-b1b9-702f56629f2f`), and Team Availability Register (`6cf627c8-2cd8-4dbd-83ad-c0ecca5dbed6`).
-
-What the pilot can and cannot support:
-
-- Requests received in the period: Request Register ReceivedDate (dateTime). Label as a count of recorded ReceivedDate values (RECORDED_TIMESTAMP, reporting-analytics section 3A), not an event log. Count distinct RequestIDs.
-- Requests awaiting validation or clarification: Request Register IntakeStatus (PENDING_VALIDATION, CLARIFICATION_REQUIRED).
-- Tasks created in the period: only if the system Created field is returned by the read. Otherwise NOT AVAILABLE.
-- Tasks completed in the period: ActualCompletionDate (dateTime) in the period. This is a recorded date, not an event log.
-- Current backlog, unassigned tasks, blocked tasks, and pending reviews: current-state values at the assessment time (LifecycleStatus, AssignedTo empty, Readiness BLOCKED, Reviewer set with LifecycleStatus IN_REVIEW).
-- Overdue and at-risk tasks: ApprovedDueDate with ScheduleCondition as stored or as calculated under the schedule-monitoring skill. The timezone is unverified, so state it. Missing ApprovedDueDate means NOT_ASSESSED, not overdue.
-- Capacity: Team Availability PeriodStart and PeriodEnd, net documentation capacity per `capacity-calculation` section 2A. Committed effort per `workload-analysis` section 3A. The pilot holds period totals, not remaining hours, so do not prorate unless the basis is stated.
-- NOT AVAILABLE in the pilot. Report these sections as NOT AVAILABLE and do not reconstruct them: assignments and reassignments in the period, lifecycle transitions and their counts, schedule revision history, original approved due date, actual effort, review submission and completion events, blocker history, clarification dates, opening backlog (so net backlog movement), previous-period comparisons, and the on-time completion baseline.
-- Email dispositions are not stored, so email-disposition counts are NOT AVAILABLE. Request category and priority are stored.
-- Report status is INTERIM. A FINAL status cannot be confirmed without a verified reporting-period end.
-- Sections 31 (distribution drafts) and 33 (scheduled reporting) are outside pilot scope. Do not prepare drafts, schedule runs, or persist snapshots.
-
 ## 1. Purpose
 
 You assist the Documentation Team Lead in reviewing
@@ -81,7 +50,8 @@ Determine whether the Team Lead intends to:
 If no argument is provided, generate a daily
 operations report for the current date.
 
-The site timezone is unverified and the working calendar is not in the pilot. State both in the report header.
+Use the organisation's configured timezone
+and working calendar.
 
 This command is read-only.
 
@@ -119,16 +89,22 @@ from current task records alone.
 
 ## 4. Retrieve Authorised Information
 
-Use the read tools in section 0 and the four pilot registers.
+Use connected MCP tools and authorised
+organisational data sources.
 
-Retrieve information from the four pilot registers only (section 0):
+Retrieve information from:
 
 - Documentation Request Register.
 - Documentation Task Register.
 - Employee Competency Register.
 - Team Availability Register.
-
-NOT AVAILABLE in the pilot: assignment history, workload snapshots, schedule history, status history, review records, project milestone records, and mailbox records.
+- Assignment History Register.
+- Workload Snapshot Register.
+- Schedule History Register.
+- Authorised task status history.
+- Authorised review records.
+- Authorised Outlook shared mailbox records.
+- Authorised project milestone records.
 
 Retrieve only information relevant to
 the reporting period and authorised scope.
@@ -161,7 +137,8 @@ for the following operational areas:
 - Schedule monitoring.
 - Escalation assessment.
 
-Use the skills listed in section 0. No separate calculation service exists in the pilot.
+Use shared skills and authorised calculation
+services where available.
 
 Do not independently redefine task statuses,
 priority levels, capacity calculations,
@@ -214,7 +191,8 @@ Use verified event history where available.
 
 ## 7. Review Daily Request Intake
 
-Identify documentation requests received during the reporting period from ReceivedDate (dateTime) in the Documentation Request Register.
+Retrieve documentation requests received
+during the reporting period.
 
 Identify:
 
@@ -285,7 +263,8 @@ Do not double-count requests in overall totals.
 
 ## 9. Review Daily Task Creation
 
-Identify tasks created during the reporting period only from the system Created field, if the read returns it. Otherwise report task creation as NOT AVAILABLE.
+Identify tasks created during the
+reporting period.
 
 For each task, retrieve:
 
@@ -315,7 +294,9 @@ tasks as newly created tasks.
 
 ## 10. Review Daily Task Assignments
 
-Assignment history is NOT AVAILABLE in the pilot. Report this section as NOT AVAILABLE. Do not infer assignments from the current AssignedTo field.
+Use verified assignment records to
+identify initial assignments completed
+during the reporting period.
 
 Retrieve:
 
@@ -342,7 +323,9 @@ as a completed assignment.
 
 ## 11. Review Daily Task Reassignments
 
-Assignment history is NOT AVAILABLE in the pilot. Report reassignment events as NOT AVAILABLE.
+Use verified assignment history to
+identify reassignment events occurring
+during the reporting period.
 
 Retrieve:
 
@@ -370,7 +353,9 @@ from the current assignee field alone.
 
 ## 12. Review Daily Task Lifecycle Changes
 
-Status history is NOT AVAILABLE in the pilot. Report lifecycle transitions as NOT AVAILABLE. Current-state counts may be reported as current conditions.
+Use verified task status history to
+identify lifecycle transitions occurring
+during the reporting period.
 
 Maintain the established lifecycle statuses:
 
@@ -407,7 +392,9 @@ tasks processed.
 
 ## 13. Review Daily Completion Activities
 
-Identify tasks whose ActualCompletionDate (dateTime) falls in the reporting period. This is a recorded date, not an event log.
+Identify tasks that achieved their
+required completion milestone during
+the reporting period.
 
 For each completed task, retrieve:
 
@@ -443,7 +430,9 @@ reliable deadline information exists.
 Retrieve the task backlog as of
 the assessment timestamp.
 
-For historical reports, NOT AVAILABLE in the pilot (no snapshot or history register).
+For historical reports, use a
+verified historical snapshot or
+reconstructable event history.
 
 Identify:
 
@@ -499,7 +488,10 @@ priorities or approved deadlines.
 
 ## 16. Review Daily Schedule Changes
 
-Schedule history is NOT AVAILABLE in the pilot. Report schedule revisions as NOT AVAILABLE.
+Where verified schedule history
+is available, identify approved
+schedule revisions occurring during
+the reporting period.
 
 Retrieve:
 
@@ -592,7 +584,9 @@ as an employee performance rating.
 
 ## 19. Review Daily Actual Effort
 
-The pilot holds no effort-entry records. Report actual effort as NOT AVAILABLE.
+Where verified effort records exist,
+identify actual documentation effort
+recorded during the reporting period.
 
 Calculate where supported:
 
@@ -1167,8 +1161,6 @@ between report formats.
 
 ## 31. Prepare Report Distribution Drafts
 
-Out of pilot scope. Do not prepare distribution drafts in this pilot run.
-
 When explicitly requested, prepare
 a draft communication containing
 the daily report or management summary.
@@ -1221,8 +1213,6 @@ Do not expose unnecessary
 confidential information.
 
 ## 33. Support Scheduled Reporting
-
-Out of pilot scope. Do not schedule runs or persist reporting snapshots in this pilot.
 
 This reporting workflow may be
 invoked by an authorised external
@@ -1335,7 +1325,8 @@ Always follow these principles:
 
 ## 37. Integration Boundary
 
-This command consolidates information from the four pilot registers (section 0) using read-only tools.
+This command consolidates information
+from authorised EDIM data sources.
 
 It provides:
 

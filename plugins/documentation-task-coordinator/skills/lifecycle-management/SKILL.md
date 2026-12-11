@@ -92,59 +92,6 @@ modify records, or expand permissions.
 Do not fabricate lifecycle information,
 review outcomes, or completion evidence.
 
-## 3A. Pilot Stored Vocabulary and Transition Rules
-
-This section applies to the pilot and overrides any
-conflicting general rule in this skill.
-
-Stored values (machine form, reference section 4). Display
-forms map as: NOT STARTED = NOT_STARTED, IN PROGRESS =
-IN_PROGRESS, IN REVIEW = IN_REVIEW, REWORK REQUIRED =
-REWORK_REQUIRED, COMPLETED, CLOSED, ON HOLD = ON_HOLD,
-CANCELLED. Reject any other value; do not normalise it.
-
-Task LifecycleStatus (Documentation Task Register):
-
-- No automatic advance. Assignment, planned date, passage of
-  time, or an email does not change LifecycleStatus. Each
-  change requires an explicit approved operation.
-- Completion requires evidence recorded for the task. Do not
-  set COMPLETED from a reported percentage, a deadline, or an
-  assignee statement. Do not set ActualCompletionDate without
-  verified evidence.
-- No actual-start, status-history, or approver column exists.
-  Record the hold or cancellation reason in Remarks only, and
-  report that history is NOT AVAILABLE IN PILOT.
-- ON_HOLD: the previous active status is not stored in the
-  pilot. The resumption target must be stated in the approval.
-  Do not infer it.
-- Transitions from CLOSED or CANCELLED are not permitted in
-  the pilot.
-
-Request IntakeStatus (Documentation Request Register):
-
-Proposed pilot transitions. The final intake model is pending
-SharePoint architecture review; these are the pilot rules.
-
-| Current IntakeStatus | Permitted pilot targets (each requires explicit approval) |
-|---|---|
-| PENDING_VALIDATION | CLARIFICATION_REQUIRED, APPROVED, REJECTED, WITHDRAWN |
-| CLARIFICATION_REQUIRED | PENDING_VALIDATION, APPROVED, REJECTED, WITHDRAWN |
-| APPROVED | WITHDRAWN |
-| REJECTED | None in the pilot |
-| WITHDRAWN | None in the pilot |
-
-- Only APPROVED requests may proceed to task-create.
-- Creating a request with an initial IntakeStatus is a separate
-  approved create operation. It must state the explicit initial
-  value. The default is never APPROVED.
-- Intake assessment and task creation are separate steps. No
-  task is created during intake.
-- A transition does not establish any task, owner, or schedule.
-- Clarification field updates (pilot-integration section 11, operation C: DocumentID, RequestDescription, Readiness, Confidence, Remarks) are not transitions. They are permitted only while IntakeStatus is CLARIFICATION_REQUIRED, and they never change IntakeStatus.
-- CLARIFICATION_REQUIRED → APPROVED is refused while a mandatory blocker is open (pilot-integration section 11 approval gate). Re-check the blockers immediately before the write.
-- The return path CLARIFICATION_REQUIRED → PENDING_VALIDATION is a separate approved transition, usable once the clarification fields have been updated and read back.
-
 ## 4. Establish the Assessment Context
 
 Before assessing a lifecycle transition,

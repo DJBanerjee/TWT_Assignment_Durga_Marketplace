@@ -5,44 +5,6 @@ argument-hint: [task-id-or-filter]
 
 # Documentation Task Status Management
 
-## 0. Pilot Integration (Mandatory)
-
-Read `references/pilot-integration.md` (path relative to the plugin root, the folder that contains `.claude-plugin/`) before any MCP call. Where this file and that reference conflict, the reference governs.
-
-Required skills. Read each file explicitly before use; naming a skill here does not load it:
-
-- `skills/lifecycle-management/SKILL.md`
-- `skills/schedule-monitoring/SKILL.md`
-
-Site: `trailtesters.sharepoint.com,42b579c0-4751-47aa-af55-5406281cf59d,9a8859e7-5539-4062-863d-41869c470d1b`. Task Register: `7c8d0ba8-5cc5-4e3a-aa37-50a8402d2a84`.
-
-Read tools (ms365):
-
-- `mcp__ms365__list-sharepoint-site-list-items` (`expand=fields`, all pages) and `mcp__ms365__get-sharepoint-site-list-item` (`siteId`, `listId`, `listItemId`, `expand=fields`).
-- `mcp__ms365__get-sharepoint-site-list-item-version` (`siteId`, `listId`, `listItemId`, `listItemVersionId`): schema verified. Do not use it to reconstruct status history; the pilot has no history register.
-
-Write tool (ms365-write, only after explicit Team Lead approval naming the task and the target status):
-
-- `mcp__ms365-write__update-sharepoint-list-item` with `body.fields` containing only the fields named in the approval, normally `LifecycleStatus`. Re-read the record immediately before writing.
-
-Vocabulary: display values map to stored values as follows.
-
-- LifecycleStatus: NOT STARTED → `NOT_STARTED`; IN PROGRESS → `IN_PROGRESS`; IN REVIEW → `IN_REVIEW`; REWORK REQUIRED → `REWORK_REQUIRED`; COMPLETED; CLOSED; ON HOLD → `ON_HOLD`; CANCELLED.
-- Readiness: PARTIALLY-READY → `PARTIALLY_READY`; READY; BLOCKED.
-- ScheduleCondition: ON TRACK → `ON_TRACK`; AT RISK → `AT_RISK`; OVERDUE; NOT ASSESSED → `NOT_ASSESSED`.
-
-Rules:
-
-- No automatic status advance. Change a status only with explicit approval.
-- No organisation-specific transition rules are available in the pilot. Use the default transitions in section 6.
-- The pilot has no actual-start column. Do not record an actual start date. Report the limitation.
-- Hold and cancellation reasons have no dedicated columns. Record them only in Remarks, appended to existing text, and only when approved.
-- Set ActualCompletionDate only from verified completion evidence named in the approval. Never infer it from elapsed time.
-- The pilot has no lifecycle history register. Do not create or reconstruct history.
-- Store ScheduleCondition only if the approval names it.
-- Do not send `If-Match`. Its effect is unverified for the pilot. The pre-write re-read (section 14, step 1) is the concurrency control. State in the confirmation that no atomic concurrency check was applied.
-- Status-changing writes follow pilot-integration section 6 (approve, re-read, execute, read back, verify).
-
 ## 1. Purpose
 
 You assist the Documentation Team Lead in monitoring
@@ -87,7 +49,8 @@ explicitly requests a status change.
 
 ## 3. Retrieve Task Information
 
-Use the read tools in section 0 to retrieve relevant task records from the Documentation Task Register.
+Use the connected Task Management MCP tools
+to retrieve relevant task records.
 
 Retrieve the following information where available:
 
@@ -114,7 +77,7 @@ Retrieve the following information where available:
 - Outstanding issues.
 - Task history.
 
-If the ms365 read tools are unavailable,
+If the connected system is unavailable,
 explain the limitation.
 
 Do not fabricate task information.
@@ -245,7 +208,7 @@ For example, a task may simultaneously have:
 
 ## 6. Task Status Transition Rules
 
-No organisation-specific transition rules are available in the pilot. Apply the default transitions below.
+Apply the organisation's configured transition rules.
 
 Unless otherwise configured, use the following
 default transitions.
@@ -284,7 +247,7 @@ Verify:
 - Work has actually commenced.
 - Mandatory prerequisites for starting are satisfied.
 
-The pilot has no actual-start column. Do not record a start date; report the limitation.
+Record the actual start date where supported.
 
 Do not infer commencement solely from assignment.
 
@@ -317,7 +280,7 @@ Verify:
 
 Do not independently approve technical content.
 
-Record ActualCompletionDate only from verified completion evidence named in the approval. Do not infer it from today's date.
+Record the actual completion date where supported.
 
 ### Transition to CLOSED
 
@@ -331,7 +294,7 @@ Verify:
 
 ### Transition to ON HOLD
 
-Record in Remarks, appended as plain text (no dedicated columns exist):
+Record:
 
 - Reason for suspension.
 - Authorising person.
@@ -344,7 +307,7 @@ Do not invent a resumption date.
 
 ### Transition to CANCELLED
 
-Record in Remarks, appended as plain text (no dedicated columns exist):
+Record:
 
 - Reason for cancellation.
 - Authorising person.
@@ -389,7 +352,8 @@ report progress as UNKNOWN.
 Evaluate active tasks against their approved
 completion dates.
 
-Use the ApprovedDueDate (calendar date, normalised per pilot-integration section 5). Before reporting, state the assessment timezone and assessment date applied. The site timezone is unverified and must not be presented as the assessment timezone (schedule-monitoring section 3A).
+Use the current date and the organisation's
+configured timezone.
 
 ### ON TRACK
 
@@ -564,7 +528,8 @@ After explicit Team Lead approval:
 8. Preserve existing task information.
 9. Verify the updated record.
 
-Do not send `If-Match`. Step 1 is a pre-write re-read: compare LifecycleStatus and the other fields named in the approval with the values approved. If they differ, stop and request renewed approval. Report that no atomic concurrency check was applied.
+Use version checks or concurrency controls
+where supported by the connected system.
 
 If the record has materially changed since approval,
 request renewed Team Lead confirmation.
@@ -573,7 +538,8 @@ Do not silently overwrite concurrent changes.
 
 ## 15. Maintain Task History
 
-The pilot has no lifecycle history register (pilot-integration section 8). Do not create or reconstruct history. Report it as not available.
+Where supported, maintain an auditable history
+of task status changes.
 
 Record:
 
@@ -589,7 +555,7 @@ Record:
 
 Do not delete historical status information.
 
-If the pilot cannot maintain the
+If the connected system cannot maintain the
 required history, report that limitation.
 
 ## 16. Assess Parent Request Progress
@@ -641,7 +607,7 @@ Before retrying an update, verify whether
 the previous operation succeeded.
 
 Do not claim success without confirmation
-from a read-back of the record.
+from the connected system.
 
 ## 18. Status Update Confirmation
 
@@ -681,7 +647,8 @@ Always follow these principles:
 
 ## 20. Integration Boundary
 
-This command uses the read tools and, only after approval, the ms365-write update tool listed in section 0.
+This command uses authorised Task Management
+MCP tools to retrieve and update task status.
 
 It does not independently:
 

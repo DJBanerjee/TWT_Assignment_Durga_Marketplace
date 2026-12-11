@@ -117,65 +117,6 @@ Provide escalation-related findings
 to escalation-assessment without
 independently initiating escalation.
 
-## 3A. Pilot Schedule Rules
-
-This section applies to the pilot and overrides any
-conflicting general rule in this skill.
-
-Source: Documentation Task Register only (listId
-`7c8d0ba8-5cc5-4e3a-aa37-50a8402d2a84`). Schedule fields:
-PlannedStartDate, ApprovedDueDate, LifecycleStatus,
-ActualCompletionDate, Remarks.
-
-Date normalisation (reference, section 5):
-
-- PlannedStartDate and ApprovedDueDate are date-only. A
-  returned value `YYYY-MM-DDT08:00:00Z` carries the calendar
-  date `YYYY-MM-DD`. Use that calendar date.
-- Do not normalise ActualCompletionDate. It is a dateTime
-  value; use it as recorded.
-- If a value would change calendar date under any reading,
-  stop and report the conflict.
-
-Schedule condition (pilot):
-
-- ApprovedDueDate is the only deadline used for schedule
-  condition. Do not use RequestedDueDate or a deadline in
-  Remarks.
-- ApprovedDueDate missing: ScheduleCondition is NOT_ASSESSED.
-  Do not derive a deadline from priority, email urgency, or
-  the planned start.
-- Overdue is a schedule condition only. It is not a lifecycle
-  status, a readiness value, or a priority. A task may be
-  OVERDUE and READY, or OVERDUE and BLOCKED.
-- Overdue test: the assessment date is later than
-  ApprovedDueDate, the LifecycleStatus is active (not
-  COMPLETED, CLOSED, or CANCELLED), and no completion evidence
-  is recorded in the register.
-- ON_HOLD does not suspend ApprovedDueDate. An ON_HOLD task
-  past its date is still assessed as overdue.
-- Missed start: only assessable when PlannedStartDate exists
-  and LifecycleStatus is NOT_STARTED. Otherwise NOT_ASSESSED.
-  The pilot has no actual-start column, so actual start is
-  NOT AVAILABLE IN PILOT.
-
-Timezone (pilot):
-
-- The SharePoint site timezone is unverified. Do not state it
-  as the site timezone.
-- The calling command must state the assessment timezone it
-  applies and the assessment date in that timezone. Report
-  that timezone in the output. Date-only comparisons are made
-  on calendar dates in that stated timezone.
-
-Limitations to report where relevant:
-
-- No schedule history, baseline, or forecast fields exist in
-  the register. Original baseline, baseline movement, and
-  historical completion variance are NOT AVAILABLE IN PILOT.
-- Dependency records are not in the register. Dependency
-  status is NOT AVAILABLE IN PILOT.
-
 ## 4. Retrieve Authorised Schedule Information
 
 Use authorised organisational data sources.
