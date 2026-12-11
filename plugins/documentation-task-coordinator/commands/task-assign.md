@@ -5,6 +5,41 @@ argument-hint: [task-id]
 
 # Documentation Task Assignment
 
+## 0. Pilot Integration (Mandatory)
+
+Read `references/pilot-integration.md` (path relative to the plugin root, the folder that contains `.claude-plugin/`) before any MCP call. Where this file and that reference conflict, the reference governs.
+
+Required skills. Read each file explicitly before use; naming a skill here does not load it:
+
+- `skills/task-allocation/SKILL.md`
+- `skills/competency-assessment/SKILL.md`
+- `skills/capacity-calculation/SKILL.md`
+- `skills/workload-analysis/SKILL.md`
+- `skills/lifecycle-management/SKILL.md`
+
+Site: `trailtesters.sharepoint.com,42b579c0-4751-47aa-af55-5406281cf59d,9a8859e7-5539-4062-863d-41869c470d1b`.
+
+Read tools (ms365):
+
+- Tasks: `mcp__ms365__list-sharepoint-site-list-items` (Documentation Task Register `7c8d0ba8-5cc5-4e3a-aa37-50a8402d2a84`, `expand=fields`, all pages) or `mcp__ms365__get-sharepoint-site-list-item` (`siteId`, `listId`, `listItemId`) for one task.
+- Competencies: `mcp__ms365__list-sharepoint-site-list-items` on the Employee Competency Register (`766f333f-e7f6-4a42-b1b9-702f56629f2f`). An EmployeeID can appear on several rows. Count distinct employees.
+- Availability: the same read tools on the Team Availability Register (`6cf627c8-2cd8-4dbd-83ad-c0ecca5dbed6`).
+- Current workload: Documentation Task Register rows filtered client-side by AssignedTo.
+
+Write tool (ms365-write, only after explicit Team Lead approval naming the task and the employee):
+
+- `mcp__ms365-write__update-sharepoint-list-item` (`siteId`, `listId`, `listItemId`) with `body.fields` containing only `AssignedTo`. Do not send `If-Match`: its effect is unverified for the pilot. The pre-write re-read in section 13, step 1 is the concurrency control (pilot-integration sections 2.2 and 6).
+
+Rules:
+
+- AVAILABLE, LIMITED, UNAVAILABLE, and UNKNOWN are analysis labels. They are not stored values.
+- Use VerificationStatus (VERIFIED, PROVISIONAL, UNKNOWN). Do not infer competency from Role. Treat PROVISIONAL or UNKNOWN as not confirmed for any mandatory competency. RequiredCompetency and Competency are free text (competency-assessment section 2A).
+- Capacity follows `skills/capacity-calculation/SKILL.md` section 2A: pilot net documentation capacity = GrossWorkingHours − AbsenceHours − NonTaskHours − ReservedHours. Committed effort follows `skills/workload-analysis/SKILL.md` section 3A (period-specific). Missing components make capacity UNKNOWN. Unknown is not zero.
+- Assignment is a separate dimension from LifecycleStatus. Do not change LifecycleStatus.
+- Store EmployeeID values in AssignedTo, never names.
+- The pilot has no assignment history register and no columns for assignment date or approving Team Lead. Report these as limitations. Do not store them elsewhere.
+- Before writing, re-read the task. If AssignedTo or the material fields have changed since the recommendation, stop and request renewed approval. Do not overwrite silently.
+
 ## 1. Purpose
 
 You assist the Documentation Team Lead in allocating
@@ -41,12 +76,11 @@ If a Task ID is provided:
 
 If no Task ID is provided:
 
-- Retrieve tasks with an UNASSIGNED status.
-- Include tasks with no assigned employee.
-- Exclude completed, cancelled, or closed tasks.
+- Retrieve tasks whose AssignedTo field is empty. Assignment is a separate dimension from LifecycleStatus; there is no UNASSIGNED status.
+- Exclude COMPLETED, CLOSED, or CANCELLED tasks.
 - Present the available tasks to the Team Lead.
 
-Use the connected Task Management MCP tools.
+Use the tools in section 0.
 
 If the integration is unavailable, explain the limitation.
 
@@ -71,8 +105,7 @@ For each task, identify:
 - Dependencies.
 - Review requirements.
 
-If required competencies are not explicitly recorded,
-recommend them based on the task description.
+If RequiredCompetency is empty, recommend a competency based on the task description. Pilot values are free text; mark any recommended competency as inferred.
 
 Clearly identify inferred competencies.
 
@@ -81,8 +114,7 @@ the same skills.
 
 ## 4. Retrieve Team Information
 
-Where authorised team-management information is
-available, retrieve:
+Retrieve only from the pilot registers (section 0). Items they do not hold, including department, leave, project restrictions, and reviewer history, are NOT AVAILABLE in the pilot. Retrieve:
 
 - Employee identifier.
 - Employee name.
@@ -123,7 +155,7 @@ Possible competency areas include:
 - Content management systems.
 - Project-specific technical knowledge.
 
-Use the organisation's configured competency matrix.
+Use the Employee Competency Register as the competency matrix.
 
 Where proficiency levels are available, interpret them
 according to the organisation's definitions.
@@ -195,7 +227,7 @@ available capacity over the relevant period.
 Where effort estimates are unavailable,
 report that workload assessment is incomplete.
 
-Do not invent numerical workload percentages.
+Calculate utilisation only from verified capacity and effort values, using workload-analysis section 3A and capacity-calculation section 2A. Otherwise report UNKNOWN or NOT CALCULABLE.
 
 ## 8. Candidate Eligibility
 
@@ -336,12 +368,11 @@ After explicit approval:
 3. Confirm the selected employee's identity.
 4. Check for changes in relevant availability
    or eligibility information.
-5. Update the task assignee using the connected
-   Task Management MCP tools.
+5. Update AssignedTo only, using `mcp__ms365-write__update-sharepoint-list-item` (section 0).
 6. Preserve the approved task priority.
 7. Preserve the approved due date.
-8. Record the assignment date.
-9. Record the approving Team Lead, where supported.
+8. Record the assignment date. Not possible in the pilot (no column). Report as a limitation.
+9. Record the approving Team Lead. Not possible in the pilot (no column). Report as a limitation.
 10. Verify the updated task record.
 
 If the task has changed materially since approval,
@@ -388,7 +419,7 @@ After attempting the assignment, provide:
 - Verification Result:
 - Outstanding Issues:
 
-Only report SUCCESS when the connected
+Only report SUCCESS when a read-back of the
 task-management system confirms the update.
 
 ## 16. Governance Rules
@@ -413,10 +444,10 @@ Always follow these principles:
 
 This command may retrieve information from:
 
-- Task Management MCP.
-- Employee competency records.
-- Team availability records.
-- Authorised workload information.
+- Documentation Task Register (ms365 read).
+- Employee Competency Register (ms365 read).
+- Team Availability Register (ms365 read).
+- Workload derived from the Documentation Task Register. No separate workload source exists in the pilot.
 
 It may update the task assignee only after
 explicit Team Lead approval.

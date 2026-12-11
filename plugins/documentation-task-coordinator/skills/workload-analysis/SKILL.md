@@ -101,6 +101,92 @@ Where schedule-related risks are identified,
 provide the relevant findings for assessment
 through schedule-monitoring.
 
+## 3A. Pilot Period-Specific Committed Effort Rules
+
+This section is authoritative for the pilot. It applies to
+task-workload, task-assign, task-allocation, and daily
+reporting. It overrides any conflicting general rule in
+sections 7, 8, 10, and 11 of this skill.
+
+Source: Documentation Task Register (listId
+`7c8d0ba8-5cc5-4e3a-aa37-50a8402d2a84`). Read all pages.
+Filter client-side. Do not use a Remaining Effort value
+from any other source.
+
+### Relevance to the assessment period
+
+Use PlannedStartDate and ApprovedDueDate as calendar dates
+(normalised per the reference, section 5). Let P be the
+assessment period, with start PS and end PE.
+
+- Fully inside: PlannedStartDate >= PS and ApprovedDueDate <=
+  PE. Include RemainingEffortHours for the period when it is
+  present and verified (a number, not empty).
+- Spanning: the task's date range overlaps P but is not fully
+  inside it. Use a verified period allocation if one exists.
+  The pilot register holds no period allocation, so the
+  pilot treatment is allocation uncertainty: report the task
+  with its RemainingEffortHours as SPANNING, not counted in
+  committed effort. Do not allocate all remaining effort to
+  the period. Do not invent a daily or weekly distribution.
+- Outside: the date range does not overlap P. Exclude it from
+  this period. Report the count separately.
+- Missing PlannedStartDate or ApprovedDueDate: scheduling
+  uncertainty. Do not treat the missing date as zero, as
+  "no date", or as inside the period. Report the task in
+  UNSCHEDULED DEMAND, with its RemainingEffortHours if
+  present.
+
+### Remaining effort
+
+- Use RemainingEffortHours only. Do not substitute
+  EstimatedEffortHours. Do not compute remaining effort as
+  estimate minus actual (no actual-effort column exists).
+- A missing RemainingEffortHours on an otherwise applicable
+  task makes committed effort INCOMPLETE. Do not treat it as
+  zero.
+- Do not infer effort from TaskDescription or Title.
+
+### Lifecycle treatment (pilot)
+
+| LifecycleStatus | Treatment |
+|---|---|
+| NOT_STARTED, IN_PROGRESS, IN_REVIEW, REWORK_REQUIRED | Applicable active tasks (rules above) |
+| ON_HOLD | Reported separately. Counted as committed only if a verified capacity reservation exists. The pilot has no such field, so ON_HOLD effort is reported separately. |
+| COMPLETED, CLOSED, CANCELLED | Excluded from future committed effort |
+
+ON_HOLD does not suspend the deadline or release reserved
+capacity. Do not treat it as executable.
+
+### Ownership
+
+- AssignedTo holds an EmployeeID. An empty AssignedTo is
+  unassigned demand. Report it separately from every
+  employee's committed effort.
+- Confirm an empty AssignedTo from a successful read only.
+  A failed or partial read is UNKNOWN, not unassigned.
+- Reviewer effort is not in the pilot register. Do not infer
+  it.
+
+### Calculations
+
+- Committed effort (employee) = sum of applicable
+  RemainingEffortHours for that employee's fully-inside
+  tasks in the period. Report SPANNING, OUT-OF-PERIOD,
+  UNSCHEDULED, and ON_HOLD separately.
+- Unallocated = Net documentation capacity − committed effort
+  (capacity-calculation section 2A). Preserve negatives.
+- Utilisation (%) = committed effort / net documentation
+  capacity × 100. If net capacity is zero, or unknown, report
+  NOT CALCULABLE or UNKNOWN respectively.
+- Team utilisation = sum of comparable committed effort /
+  sum of comparable net capacity × 100. Never average the
+  individual percentages.
+- Team totals include only employees with complete, comparable
+  records. Report the excluded employees separately.
+- Count each task once. A task with several responsibilities
+  is not added twice to the same employee.
+
 ## 4. Retrieve Authorised Workload Information
 
 Use authorised organisational data sources.

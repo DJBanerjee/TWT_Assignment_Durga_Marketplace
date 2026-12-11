@@ -1,6 +1,6 @@
 {
   "name": "documentation-task-coordinator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "AI-powered intake, classification, prioritisation, assignment and monitoring of engineering documentation requests.",
   "author": {
     "name": "Engineering Documentation Team"

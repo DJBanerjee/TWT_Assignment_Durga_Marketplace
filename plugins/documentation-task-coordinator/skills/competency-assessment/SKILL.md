@@ -53,6 +53,71 @@ for a particular documentation activity.
 Competency assessment must not be treated
 as a complete task allocation decision.
 
+## 2A. Pilot Register Alignment (Employee Competency Register)
+
+This section applies to the pilot and overrides any
+conflicting general rule in this skill.
+
+Source: Employee Competency Register only (listId
+`766f333f-e7f6-4a42-b1b9-702f56629f2f`). Read all pages.
+Filter client-side by EmployeeID and by Competency text.
+
+Register fields used: EmployeeID, Role, Competency,
+CompetencyCategory, ProficiencyLevel, VerificationStatus,
+ReviewerEligible, Remarks.
+
+Vocabulary:
+
+- CompetencyCategory: DOC, DOMAIN, TOOL, STANDARD, REVIEW,
+  QUALITY, DATA, PROJECT, PROCESS, AUTOMATION, OTHER.
+- ProficiencyLevel and MinimumProficiency: L1, L2, L3, L4, L5.
+- VerificationStatus: VERIFIED, PROVISIONAL, UNKNOWN.
+- ReviewerEligible: native Boolean true or false.
+
+Free-text rules:
+
+- RequiredCompetency (Documentation Task Register) and
+  Competency (Competency Register) are free text, not category
+  codes.
+- Match free text by trimmed, case-insensitive comparison.
+  If the match is ambiguous, report the candidate rows and
+  require Team Lead confirmation.
+- Assign a CompetencyCategory only where the register row
+  states it. Otherwise report the category as UNKNOWN.
+- Do not infer a competency from Role, job title, project
+  membership, or task description.
+
+Mandatory eligibility (pilot rule):
+
+- A candidate is ELIGIBLE for a mandatory requirement only when
+  a matching row exists AND ProficiencyLevel is at or above
+  MinimumProficiency AND VerificationStatus is VERIFIED.
+- A matching row with PROVISIONAL or UNKNOWN status does not
+  establish mandatory eligibility. Report the candidate as
+  UNVERIFIED.
+- A matching row with VERIFIED status and a lower proficiency
+  than required is a confirmed unmet requirement (BELOW
+  REQUIREMENT). Report the candidate as INELIGIBLE for that
+  requirement.
+- No matching row is NOT RECORDED, which is UNVERIFIED unless a
+  different confirmed mandatory failure exists. NOT RECORDED is
+  not BELOW REQUIREMENT.
+- ReviewerEligible = true does not by itself satisfy a mandatory
+  reviewer requirement. The matching review competency row must
+  also be VERIFIED. ReviewerEligible = false is a recorded value,
+  not an unknown.
+
+Not in the register schema (report as NOT AVAILABLE IN PILOT,
+never infer):
+
+- Credential expiry dates and validity periods.
+- Suspension of a competency or eligibility.
+- Qualification identifiers, authorisation records, and
+  training records.
+- Competency assessment history and last-verified dates.
+
+Do not treat an absent expiry as "no expiry" or as "valid".
+
 ## 3. Retrieve Authorised Competency Information
 
 Use authorised organisational data sources
@@ -410,7 +475,8 @@ proficiency levels.
 Maintain competency verification status
 separately from proficiency.
 
-Use the following proposed statuses.
+Pilot VerificationStatus values (the only permitted
+values in the register):
 
 ### VERIFIED
 
@@ -427,20 +493,13 @@ requires additional verification.
 Reliable competency information
 is unavailable.
 
-### EXPIRED
+Any other value is rejected and reported as
+an invalid source value. Do not normalise it silently.
 
-The competency record has exceeded an
-applicable approved validity period.
-
-### SUSPENDED
-
-The competency or associated eligibility
-has been formally suspended.
-
-Apply expiry and suspension only where
-supported by organisational records.
-
-Do not assume every competency expires.
+Expiry (EXPIRED) and suspension (SUSPENDED) are not
+verification statuses. They are credential-validity
+conditions that the pilot register does not hold.
+Report them as NOT AVAILABLE IN PILOT (section 2A).
 
 Do not treat an UNKNOWN competency
 as evidence that the employee lacks
@@ -449,7 +508,7 @@ the competency.
 Do not treat a PROVISIONAL competency
 as satisfying a mandatory verified
 requirement unless policy explicitly
-permits it.
+permits it. The pilot policy does not permit it.
 
 ## 14. Mandatory Qualifications
 

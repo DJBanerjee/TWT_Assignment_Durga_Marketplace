@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Engineering Documentation Intelligence Marketplace",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "plugins": [
     {
       "name": "documentation-task-coordinator",
       "source": "./plugins/documentation-task-coordinator",
       "description": "AI-powered documentation task intake, classification, prioritisation, assignment and monitoring for engineering documentation teams.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "Engineering Documentation Team"
       },
