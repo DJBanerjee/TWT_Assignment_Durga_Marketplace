@@ -97,6 +97,16 @@ Read paths are read-only. Write paths run only after explicit approval, and only
 - Softeria Microsoft 365 MCP server.
 - Git and GitHub.
 
+**Additional environment verification (2026-12-15):**
+- Windows Command Prompt (CMD).
+- Claude Code CLI v2.1.346.
+- Repository initialization and Git status verification
+  completed successfully using CMD.
+
+CMD is the preferred terminal for subsequent demonstrations.
+PowerShell instructions are retained for compatibility with
+the original pilot environment.
+
 **Not verified:** minimum runtime versions, licensing requirements, and any additional dependencies. These are [UNVERIFIED].
 
 ## 7. Repository structure
@@ -118,9 +128,42 @@ README.md                                       This file
 
 ## 8. Installation and configuration
 
-**Verified installation sequence** (inside Claude Code; replace the placeholder with your local repository path):
+### 8.1. Terminal initialization
 
+Use either Windows PowerShell or Command Prompt (CMD).
+CMD is preferred for subsequent demonstrations.
+
+Replace the example repository path with your local
+repository path, if different.
+
+**PowerShell:**
+
+```powershell
+Set-Location "E:\TWT_Assignment"
+git rev-parse --show-toplevel
+git status --short --branch
+git log -1 --oneline
+claude --version
+claude
 ```
+
+**Command Prompt (CMD):**
+
+```cmd
+cd /d "E:\TWT_Assignment"
+git rev-parse --show-toplevel
+git status --short --branch
+git log -1 --oneline
+claude --version
+claude
+```
+
+### 8.2. Marketplace registration and plugin installation
+
+**Verified installation sequence** (inside Claude Code;
+replace the placeholder with your local repository path):
+
+```text
 /plugin marketplace add <absolute-repository-path>
 /reload-plugins
 /plugin install documentation-task-coordinator@edim
@@ -129,21 +172,140 @@ README.md                                       This file
 
 The plugin installed successfully at project scope.
 
-**Verified update command** (run from PowerShell):
+Claude Code slash commands are entered inside Claude Code,
+not directly in PowerShell or CMD.
 
+### 8.3. Plugin and MCP verification
+
+Execute the following commands individually inside Claude Code:
+
+```text
+/plugin
+/mcp
 ```
+
+Verify:
+- Marketplace: edim.
+- Plugin: documentation-task-coordinator.
+- Expected pilot version: 0.1.1.
+- Installation scope: project.
+- Plugin status: enabled.
+- Microsoft 365 MCP servers: ms365 and ms365-write.
+
+MCP connectivity does not independently establish data
+access, permission enforcement or successful operations.
+
+### 8.4. Plugin update
+
+Exit Claude Code before executing the update command.
+
+**PowerShell:**
+
+```powershell
 claude plugin update documentation-task-coordinator@edim
 ```
 
-After an update, restart Claude Code and verify the installed v0.1.1 cache against the source.
+**Command Prompt (CMD):**
 
-**Configuration:**
+```cmd
+claude plugin update documentation-task-coordinator@edim
+```
+
+The update command was verified using PowerShell during
+the original pilot. The equivalent CMD invocation has
+not been independently tested.
+
+After an update, restart Claude Code and verify the
+installed plugin version and cache against the source.
+
+### 8.5. File integrity verification
+
+Use SHA256 hashes to compare corresponding source and
+installed plugin files.
+
+**PowerShell:**
+
+```powershell
+Get-FileHash "plugins\documentation-task-coordinator\.claude-plugin\plugin.json" -Algorithm SHA256
+```
+
+**Command Prompt (CMD):**
+
+```cmd
+certutil -hashfile "plugins\documentation-task-coordinator\.claude-plugin\plugin.json" SHA256
+```
+
+Repeat the applicable command for the corresponding
+installed cache file.
+
+Matching hashes establish byte-level equivalence for
+the compared files only.
+
+### 8.6. Common terminal command equivalents
+
+| Operation | PowerShell | Command Prompt |
+|---|---|---|
+| Navigate to repository | `Set-Location "E:\TWT_Assignment"` | `cd /d "E:\TWT_Assignment"` |
+| Display current directory | `Get-Location` | `cd` |
+| List files, including hidden files | `Get-ChildItem -Force` | `dir /a` |
+| Display directory structure | `tree /f` | `tree /f` |
+| Read README | `Get-Content README.md` | `type README.md` |
+| Calculate SHA256 | `Get-FileHash README.md -Algorithm SHA256` | `certutil -hashfile README.md SHA256` |
+| Check repository status | `git status` | `git status` |
+| Review file changes | `git diff -- README.md` | `git diff -- README.md` |
+| Check whitespace errors | `git diff --check` | `git diff --check` |
+| Check Claude Code version | `claude --version` | `claude --version` |
+| Launch Claude Code | `claude` | `claude` |
+
+### 8.7. Configuration
+
 - Site, list and register identifiers are specific to the pilot tenant. They are held in [references/pilot-integration.md](plugins/documentation-task-coordinator/references/pilot-integration.md).
 - Adapting EDIM to another tenant requires replacing those identifiers and re-verifying the list columns. [UNVERIFIED for other tenants]
+
 
 ## 9. Commands
 
 Pilot commands are in the pilot scope. Out-of-pilot commands are deferred.
+
+### Native command execution
+
+Launch Claude Code from the EDIM repository using either
+PowerShell or CMD.
+
+Invoke the installed EDIM commands directly within
+Claude Code.
+
+**Pilot command entry points:**
+
+```text
+/documentation-task-coordinator:intake-process
+/documentation-task-coordinator:task-create
+/documentation-task-coordinator:task-assign
+/documentation-task-coordinator:task-status
+/documentation-task-coordinator:task-workload
+/documentation-task-coordinator:task-daily
+```
+
+These are command entry points, not complete invocation
+examples. Supply the applicable arguments as defined in
+the corresponding command files.
+
+Commands orchestrate the applicable skills, agent and
+MCP tools according to their definitions.
+
+The operational demonstration prioritizes native EDIM
+commands rather than generic prompts that substitute
+implemented functionality.
+
+Team Lead clarification, decisions and explicit approval
+responses remain necessary where required by the workflow.
+
+Every write remains subject to the approval and
+verification protocol described in Section 13.
+
+Actual skill loading, agent invocation and successful
+execution must be verified from runtime evidence.
+
 
 | Command | Purpose | Write | Validation |
 |---|---|---|---|
@@ -266,6 +428,7 @@ Two measured sessions cost $1.45 and $0.62, a combined $2.07. The sessions had d
 - No dependency register. Dependencies are recorded as text in Remarks.
 - Task Register has no creator, source-email or dependency column. The Reviewer field was not returned by reads.
 - Historical reporting is limited to current-state records. No history register exists, so past states cannot be reported directly.
+- Full operational validation using CMD is pending.
 - Agent skill preloading and reference-path portability are not verified.
 - Individual skill-level execution is not independently verified.
 - Out-of-pilot commands are not validated.
