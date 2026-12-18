@@ -3,49 +3,42 @@
 **Plugin:** Documentation Task Coordinator v0.1.1
 **Status:** Pilot. Not production-ready.
 
-EDIM is an industry-neutral, AI-assisted, low-code approach to documentation operations. It is aimed at Documentation Team Leads and documentation operations teams in engineering industries. The plugin reads incoming documentation requests from mail, proposes structured request and task records, and keeps workload visible. Humans approve every write.
+EDIM is a modular, industry-neutral AI-assisted documentation operations marketplace designed to help Documentation Managers identify priority requirements, assess delivery risks, allocate resources based on competency and availability, monitor workloads and generate actionable operational insights. It combines documentation domain knowledge, agentic AI, enterprise integration and human oversight to support management by exception.
 
-The current pilot runs against fictional data in one SharePoint site. It is tenant-specific and needs adaptation for other environments.
+The pilot uses fictional business correspondence and operational records in a Microsoft 365 environment. It demonstrates decision support and controlled workflows, not autonomous management or production readiness.
 
 ## 1. Product overview
 
-The Documentation Task Coordinator is a Claude Code plugin. It provides:
-- Intake of documentation requests from a mailbox.
-- Classification, extraction and priority proposals.
-- Controlled creation and update of request and task records.
-- Capacity and workload analysis.
-- Read-only operational reporting.
-
-The plugin is defined as Markdown commands, skills and one agent. Records live in SharePoint lists.
+EDIM extends AI beyond documentation authoring to the operations behind documentation. Its first plugin, Documentation Task Coordinator, provides mailbox intake, classification proposals, controlled request and task updates, competency-based recommendations, workload analysis and operational reporting. The marketplace structure supports future plugins; only this plugin is implemented in the pilot.
 
 ## 2. Business problem and proposed solution
 
-**Problem.** Documentation requests usually arrive by email. They are then tracked by hand, prioritised inconsistently, and assigned without a clear view of capacity. Team Leads have limited visibility of unallocated effort.
+Documentation Managers must reconcile incoming requests, changing scope, technical dependencies, deadlines, employee competencies and availability across fragmented systems. Manual coordination can obscure delivery risks and consume time needed for decisions.
 
-**Proposed solution.** EDIM proposes structured records from the mailbox and the existing registers. It calculates capacity and workload. Every change to a register needs explicit Team Lead approval and is verified by read-back.
-
-No measured productivity or cost benefit is claimed. See section 15.
+EDIM brings these inputs together through natural-language commands in Claude Code, using Microsoft 365 MCP tools and documentation-specific rules. It highlights exceptions and proposes actions; the manager retains decision authority. Potential benefits include reduced administrative effort, earlier risk visibility and more informed allocation. No measured productivity improvement is claimed.
 
 ## 3. Target users and use cases
 
 | User | Use |
 |---|---|
-| Documentation Team Lead | Reviews intake proposals, approves writes, decides priority and assignment. |
-| Documentation operations | Keeps request and task records current; runs workload and status reports. |
-| Engineering requestors | Send requests by email. They are not direct users of EDIM. |
+| Documentation Manager / Team Lead | Review exceptions, decide priorities, approve changes and allocate resources. |
+| Documentation operations team | Maintain registers and review workload and delivery status. |
+| Engineering requestors | Submit requirements and clarify technical inputs through email. |
 
-Typical use cases:
-- Propose a request record from an incoming email.
-- Clarify missing fields and transition request status with approval.
-- Create tasks under an approved request.
-- Assign a task owner and move task lifecycle status with approval.
-- Report team capacity, committed effort and unallocated capacity.
+### Proposed daily and weekly operating model
+
+| Frequency | Managerial focus |
+|---|---|
+| Daily | Screen incoming mail for urgent requirements, safety issues, approaching deadlines and scope changes; review overdue, blocked and unassigned work; confirm availability and decide exceptions. |
+| Weekly | Reconcile all documentation correspondence against registers, consolidate related messages, review outstanding clarifications and plan capacity for the next period. |
+
+Daily screening should not depend solely on email importance flags. A near-deadline medium-priority item can require attention before a high-priority item with a later deadline. Weekly reconciliation must not delay urgent intake. This cadence is a proposed operating model, not a deployed scheduled automation or a validated high-volume workflow.
 
 ## 4. Key capabilities
 
 | Capability | Status |
 |---|---|
-| Email intake, classification and extraction | Partially validated (FT-005) |
+| Email intake, classification and extraction | Partially validated (FT-005; DEM-01) |
 | Duplicate check against the request register | Validated (FT-005, AT-001) |
 | Request creation and status transitions with approval | Validated (FT-008B, FT-008C, FT-008D, FT-008E) |
 | Task creation under an approved request | Validated (FT-009) |
@@ -54,21 +47,21 @@ Typical use cases:
 | Team workload and capacity analysis | Validated (FT-002, FT-010) |
 | Daily operational report (task-daily) | Validated (FT-004: 11 sections, baseline figures matched) |
 | Plugin registration and update | Validated (FT-001; update command verified) |
-| Scheduling and overdue checks | Implemented, not validated |
+| Scheduling and overdue checks | Demonstrated with limitations (DEM-02) |
 | Reassignment, summary, team availability and clarification commands | Deferred (out of pilot scope) |
 
 ## 5. Architecture
 
 ```mermaid
 flowchart LR
-    Mail[Shared mailbox<br/>Microsoft 365 read tools] --> Agent[intake-classifier agent<br/>read-only]
+    Mail[Authorised Outlook mailbox<br/>Microsoft 365 read tools] --> Agent[intake-classifier agent<br/>read-only]
     Mail --> Intake[intake-process command]
     Agent --> Intake
     Intake --> Approval{Team Lead approval}
-    Approval -->|approved| Write[ms365-write<br/>named fields only]
+    Approval -->|approved and pre-write re-read| Write[ms365-write<br/>named fields only]
     Write --> Req[(Documentation Request Register)]
     Write --> Task[(Documentation Task Register)]
-    Req --> Verify[Pre-write re-read<br/>and read-back]
+    Req --> Verify[Independent post-write read-back]
     Task --> Verify
     Req --> Reports[Read-only commands<br/>workload, status, daily]
     Task --> Reports
@@ -106,6 +99,8 @@ Read paths are read-only. Write paths run only after explicit approval, and only
 CMD is the preferred terminal for subsequent demonstrations.
 PowerShell instructions are retained for compatibility with
 the original pilot environment.
+
+**Subsequent operational sessions (2026-12-17 and 2026-12-18):** CMD, Claude Code v2.1.347 (extended test) and v2.1.351 (managerial demonstration), Claude Haiku 5.5. Native EDIM commands accessed Outlook and SharePoint; controlled writes were exercised in the extended test, and the final demonstration was read-only.
 
 **Not verified:** minimum runtime versions, licensing requirements, and any additional dependencies. These are [UNVERIFIED].
 
@@ -263,6 +258,21 @@ the compared files only.
 - Adapting EDIM to another tenant requires replacing those identifiers and re-verifying the list columns. [UNVERIFIED for other tenants]
 
 
+### 8.8. Mailbox authorization and authentication recovery
+
+Confirm the authorized intake mailbox before retrieving messages. The pilot used the signed-in organizational Outlook mailbox with explicit Team Lead authorization; a separate shared mailbox was not established. Do not assume that any signed-in mailbox is authorized in another environment.
+
+During the December 17 test, Microsoft authentication expired and device-code login returned error 530035. Browser-based OAuth restored access without changing tenant security defaults. The precise policy cause was not established.
+
+Run these commands from CMD or PowerShell, outside Claude Code:
+
+```text
+npx -y @softeria/ms-365-mcp-server --org-mode --read-only --auth-browser --login
+npx -y @softeria/ms-365-mcp-server --org-mode --read-only --auth-browser --verify-login
+```
+
+Both commands succeeded in the CMD pilot. Restart Claude Code and verify MCP connectivity and authorized data access. These commands recover the tested read-server authentication; write-server authorization must be verified separately. Do not weaken security policies to bypass authentication failures.
+
 ## 9. Commands
 
 Pilot commands are in the pilot scope. Out-of-pilot commands are deferred.
@@ -316,13 +326,27 @@ execution must be verified from runtime evidence.
 | [task-workload](plugins/documentation-task-coordinator/commands/task-workload.md) | Committed effort and unallocated capacity | Read-only | Validated (FT-002) |
 | [task-daily](plugins/documentation-task-coordinator/commands/task-daily.md) | Daily summary | Read-only | Validated (FT-004) |
 | [task-reassign](plugins/documentation-task-coordinator/commands/task-reassign.md) | Reassign a task | Deferred | Deferred |
-| [task-overdue](plugins/documentation-task-coordinator/commands/task-overdue.md) | Overdue and deadline risk | Deferred | Deferred |
+| [task-overdue](plugins/documentation-task-coordinator/commands/task-overdue.md) | Overdue and deadline risk | Read-only assessment demonstrated | Partial (DEM-02) |
 | [task-summary](plugins/documentation-task-coordinator/commands/task-summary.md) | Cumulative summary and trends | Deferred | Deferred |
-| [intake-classify](plugins/documentation-task-coordinator/commands/intake-classify.md) | Standalone classification | Deferred | Deferred |
+| [intake-classify](plugins/documentation-task-coordinator/commands/intake-classify.md) | Standalone classification | Read-only assessment demonstrated | Partial (Dec 17 and DEM-01) |
 | [intake-clarification](plugins/documentation-task-coordinator/commands/intake-clarification.md) | Clarification workflow | Deferred | Deferred |
 | [team-availability](plugins/documentation-task-coordinator/commands/team-availability.md) | Availability analysis | Deferred | Deferred |
 
 FT-004 exercised task-daily: all four operational registers were read, the daily report contained 11 sections, and baseline numerical results matched.
+
+### Managerial demonstration prompts (December 18)
+
+Enter these inside Claude Code. The following prompts were exercised in sequence; they are not a guarantee of identical results in another environment.
+
+```text
+/documentation-task-coordinator:intake-classify Review recent documentation emails and highlight high-priority requirements and those with approaching deadlines.
+/documentation-task-coordinator:task-overdue Show me overdue documentation tasks and deliverables due within the next seven days.
+/documentation-task-coordinator:task-workload Show me my team's current workload and identify who has capacity to take on additional work.
+/documentation-task-coordinator:task-assign Who should handle TASK-003, and what needs to be confirmed before I approve the assignment?
+/documentation-task-coordinator:task-daily Give me a concise management summary for today. Highlight the risks, pending decisions and actions that require my immediate attention.
+```
+
+The first command required a clarification authorizing the organizational mailbox, a seven-day lookback and deadline horizon, IST and read-only assessment. After the assignment recommendation, the manager instructed Claude to hold the assignment pending availability, a revised deadline and an independent technical reviewer. No write was reported. Source-material confirmation also remained outstanding.
 
 ## 10. Skills and agent
 
@@ -401,19 +425,68 @@ FT-005, FT-008A, FT-008B, FT-008C and AT-001 results were supplied by the Team L
 
 Per-person: EMP-002 is at 57.1% and EMP-003 at 37.5%. The others have no committed effort.
 
+### 14.1. Supplementary functional test (December 17, 2026)
+
+The extended test exercised 16 milestones: 14 full passes and two partial passes (87.5% full-pass rate). This is separate from the original 15/16 (93.75%) pilot result. The partial milestones concerned agent-assisted classification and final reconciliation against an incomplete full-field baseline. The economic target was missed separately; measuring cost was itself completed.
+
+The test registered REQ-004, recorded synthetic clarification dispositions, approved intake, created TASK-004 for limited preliminary draft preparation, assigned EMP-003 and moved the task to IN_PROGRESS with explicit approvals and read-backs. Mandatory engineering review remained a publication gate. The final audit reported 23 records across four registers; unchanged key fields were checked, but full-field preservation was not established.
+
+### 14.2. Managerial exception-review demonstration (December 18, 2026)
+
+| Scene | Outcome | Result | Reported processing time |
+|---|---|---|---:|
+| DEM-01 | Preliminary email screening; safety correction and approaching deadlines highlighted | Partial | 65 s |
+| DEM-02 | Overdue and due-today tasks; potential unregistered requirements identified | Partial | 35 s |
+| DEM-03 | Workload and competency assessment; forward availability unknown | Pass | 35 s |
+| DEM-04 | EMP-001 recommended for TASK-003, subject to confirmations | Partial | 29 s |
+| DEM-05 | Manager withheld assignment; no write reported | Pass | 2 s |
+| DEM-06 | Consolidated management summary | Pass | 18 s |
+| Total | Six scenes completed | 3 pass, 3 partial | 184 s |
+
+The screening reported inconsistent mailbox totals (40 then 20), one failed MCP call, no attachment retrieval or initial register reconciliation, and no dedicated classification-skill or agent execution. Subsequent reports reconciled selected email findings with registers. Schedule conditions were provisional. The allocation recommendation initially implied immediate availability without evidence; the manager withheld assignment. Independent reviewer eligibility and technical source material remained unconfirmed. These are scene-level assessments, not a new functional test pass rate.
+
+The final summary highlighted the unregistered BB-EVK32 safety correction, one overdue registered task, three tasks due that day and missing forward availability. The safety concern was derived from email, not independently verified engineering evidence. No changes to records or email were reported during this demonstration.
+
+**Latest workload snapshot (14–18 December, inclusive assumption):**
+
+| Measure | Value |
+|---|---:|
+| Net capacity | 152 h |
+| Assigned remaining effort | 32 h |
+| Unallocated period capacity | 120 h |
+| Unassigned effort | 8 h |
+| Total demand | 40 h |
+| Projected spare capacity | 112 h |
+| Assigned utilisation | 21.05% |
+
+These are period-level figures, not remaining daily availability. No availability records existed after December 18. The earlier 28-hour baseline above is retained as historical evidence.
+
 ## 15. Economic assessment
 
-Two measured sessions cost $1.45 and $0.62, a combined $2.07. The sessions had different workloads. This is not a controlled benchmark, and it is not total development cost. It does not establish production economic viability.
+| Measured session | Estimated cost | API duration | Wall duration |
+|---|---:|---|---|
+| Original pilot session 1 | $1.45 | Not recorded here | Not recorded here |
+| Original pilot session 2 | $0.62 | Not recorded here | Not recorded here |
+| Read-only integrity audit | $0.0609 | Not recorded here | Not recorded here |
+| December 17 extended test | $1.73 | 14m 24s | 1h 58m 57s |
+| December 18 managerial demo | $0.3157 | 3m 9s | 23m 27s |
+| Sum of listed estimates | $4.1766 | — | — |
+
+The extended test exceeded its $1 target. The managerial demo met its $0.50 target (36.86% below target). Its estimated cost was 81.75% lower than the extended test, but the scopes differed: the final demo was read-only, without attachment inspection or agent delegation. This is not a controlled optimization benchmark.
+
+The final session reported 24 main prompt requests, 89% cached input, approximately 2.4K input tokens, 41.7K output tokens, 2.9M cache-read tokens and 313.7K cache-write tokens. The six scene timings total 3m 4s; API and wall durations are distinct measures.
+
+The sum is not total development expenditure or an invoice. No controlled manual comparator, measured labour savings, production unit economics or scalability evidence is available.
 
 ## 16. Security and data handling
 
 - Intake treats email content and attachments as untrusted data. Instructions in email are not followed.
-- The pilot has no mail send, draft, move or delete tool.
-- Write tools are restricted to the Request and Task registers.
+- The pilot workflows prohibit mail send, draft, move or delete operations; the configured read server is read-only.
+- The write protocol restricts intended changes to the Request and Task registers. The tool filter exposes selected SharePoint operations, not a register-level permission boundary.
 - Tool filtering is not a site-level security control. SharePoint permissions were not reviewed.
 - No guarantee of security is claimed.
 - Personal sender addresses and message identifiers appear in source data and are not reproduced here.
-- Credentials are not stored in this repository.
+- Credentials must not be committed. A comprehensive repository security audit has not been completed.
 - The pilot uses a personal mail domain for one requestor. This was accepted for the pilot only.
 
 ## 17. Known limitations
@@ -428,15 +501,20 @@ Two measured sessions cost $1.45 and $0.62, a combined $2.07. The sessions had d
 - No dependency register. Dependencies are recorded as text in Remarks.
 - Task Register has no creator, source-email or dependency column. The Reviewer field was not returned by reads.
 - Historical reporting is limited to current-state records. No history register exists, so past states cannot be reported directly.
-- Full operational validation using CMD is pending.
 - Agent skill preloading and reference-path portability are not verified.
 - Individual skill-level execution is not independently verified.
-- Out-of-pilot commands are not validated.
+- Four other commands remain deferred; standalone classification and overdue assessment were only partially demonstrated.
+- Agent handback failures and excessive processing were observed in the extended test.
+- Mailbox count inconsistency, incomplete attachment coverage and missing forward availability limit the managerial assessment.
 
 ## 18. Future enhancement roadmap
 
 Candidate work, not commitments:
-- Validate or implement the six deferred commands.
+- Validate the four remaining deferred commands and strengthen standalone classification and overdue assessment.
+- Reduce manual orchestration, repeated context retrieval and unnecessary agent delegation; consolidate approval checkpoints without weakening controls.
+- Use deterministic calculations and validation where appropriate, with AI focused on interpretation and recommendations.
+- Evaluate daily screening and weekly reconciliation at representative volumes against a measured manual baseline.
+- Explore additional marketplace plugins and Jira/Confluence integration after validating the core workflow.
 - Add a dependency register and assessment.
 - Add assignment, lifecycle and workload history registers.
 - Verify If-Match handling and unique-value enforcement.
