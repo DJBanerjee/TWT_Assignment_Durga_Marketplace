@@ -11,6 +11,19 @@ The pilot uses fictional business correspondence and operational records in a Mi
 
 EDIM extends AI beyond documentation authoring to the operations behind documentation. Its first plugin, Documentation Task Coordinator, provides mailbox intake, classification proposals, controlled request and task updates, competency-based recommendations, workload analysis and operational reporting. The marketplace structure supports future plugins; only this plugin is implemented in the pilot.
 
+## Capstone Presentation and Demonstration
+
+The capstone presentation covers the EDIM pilot. The slides are in the repository:
+
+- [Capstone presentation (PowerPoint)](docs/presentation/EDIM_Capstone_Presentation_Durga_Jyoti_Bandyopadhyay.pptx)
+
+A narrated presentation and demonstration video is published as a release asset:
+
+- [Download the video (MP4)](https://github.com/DJBanerjee/TWT_Assignment_Durga_Marketplace/releases/download/capstone-v1.0/EDIM_Capstone_Presentation_Durga_Jyoti_Bandyopadhyay.mp4): approximately eight minutes, Full HD, narrated.
+- [Release notes](https://github.com/DJBanerjee/TWT_Assignment_Durga_Marketplace/releases/tag/capstone-v1.0)
+
+EDIM is a working pilot that uses synthetic data. It is not production-ready. The presentation and video show the pilot's scope and demonstration; they do not establish production readiness.
+
 ## 2. Business problem and proposed solution
 
 Documentation Managers must reconcile incoming requests, changing scope, technical dependencies, deadlines, employee competencies and availability across fragmented systems. Manual coordination can obscure delivery risks and consume time needed for decisions.
